@@ -1,0 +1,20 @@
+<resources>
+    <style name="Theme.BlazyAndroid" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorPrimaryVariant">@color/surface</item>
+        <item name="colorOnPrimary">@color/bg</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="colorError">@color/danger</item>
+    </style>
+
+    <style name="Dialog.HTK" parent="Theme.MaterialComponents.Dialog">
+        <item name="android:background">@color/surface</item>
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnSurface">@color/text</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+</resources>

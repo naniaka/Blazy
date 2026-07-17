@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="@color/surface"
+            app:titleTextColor="@color/accent"/>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:gravity="center_horizontal"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="⚡ Blazy 0.2.0-beta"
+            android:textSize="22sp"
+            android:textColor="@color/accent"
+            android:textStyle="bold"
+            android:fontFamily="monospace"
+            android:layout_marginBottom="6dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Web Login Bruteforcer · WebKiosk · Copilot CLI"
+            android:textSize="12sp"
+            android:textColor="@color/text_dim"
+            android:layout_marginBottom="28dp"/>
+
+        <!-- URL Input -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Target URL (https://example.com/login)"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_marginBottom="12dp">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_url"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textUri"
+                android:textColor="@color/text"
+                android:imeOptions="actionGo"
+                android:singleLine="true"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Timeout Input -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Timeout (seconds)"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_marginBottom="24dp">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_timeout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:text="10"
+                android:textColor="@color/text"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Primary Buttons -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_open_kiosk"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🌐  Open in WebKiosk"
+            android:textAllCaps="false"
+            android:layout_marginBottom="10dp"
+            app:backgroundTint="@color/accent"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_gmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="📧  Open Gmail in Kiosk"
+            android:textAllCaps="false"
+            android:layout_marginBottom="10dp"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_run_blazy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="⚡  Run Blazy Attack"
+            android:textAllCaps="false"
+            app:backgroundTint="@color/danger"/>
+
+    </LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

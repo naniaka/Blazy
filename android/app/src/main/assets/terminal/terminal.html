@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<title>Blazy Terminal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.min.css"/>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; background: #0d1117; overflow: hidden; }
+  #header {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #161b22; padding: 4px 8px; border-bottom: 1px solid #30363d;
+    height: 36px; gap: 6px;
+  }
+  #header span { color: #58a6ff; font-family: monospace; font-size: 13px; font-weight: bold; }
+  .hbtn {
+    background: #21262d; color: #c9d1d9; border: 1px solid #30363d;
+    border-radius: 6px; padding: 3px 10px; cursor: pointer; font-size: 12px;
+    white-space: nowrap;
+  }
+  .hbtn:hover { background: #30363d; }
+  #suggest-bar {
+    display: none; flex-direction: row; gap: 6px; align-items: center;
+    background: #161b22; padding: 4px 8px; border-bottom: 1px solid #30363d;
+  }
+  #suggest-input {
+    flex: 1; background: #0d1117; color: #c9d1d9; border: 1px solid #30363d;
+    border-radius: 6px; padding: 4px 8px; font-size: 13px; outline: none;
+  }
+  #suggest-input::placeholder { color: #484f58; }
+  #terminal { width: 100%; flex: 1; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+</style>
+</head>
+<body>
+<div id="header">
+  <span>⚡ Blazy Terminal</span>
+  <div style="display:flex;gap:6px;align-items:center">
+    <button class="hbtn" onclick="toggleSuggest()">🤖 Copilot</button>
+    <button class="hbtn" onclick="clearTerm()">🗑 Clear</button>
+    <button class="hbtn" onclick="sendCtrlC()">⊘ Ctrl+C</button>
+  </div>
+</div>
+<div id="suggest-bar">
+  <input id="suggest-input" type="text" placeholder="Ask Copilot CLI to suggest a command…" onkeydown="suggestKey(event)"/>
+  <button class="hbtn" onclick="doSuggest()">Suggest</button>
+  <button class="hbtn" onclick="doExplain()">Explain</button>
+</div>
+<div id="terminal"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.min.js"></script>
+<script>
+const term = new Terminal({
+  theme: {
+    background: '#0d1117', foreground: '#c9d1d9',
+    cursor: '#58a6ff', cursorAccent: '#0d1117',
+    black: '#484f58', red: '#ff7b72', green: '#3fb950',
+    yellow: '#d29922', blue: '#58a6ff', magenta: '#bc8cff',
+    cyan: '#39c5cf', white: '#b1bac4',
+    brightBlack: '#6e7681', brightRed: '#ffa198',
+    brightGreen: '#56d364', brightYellow: '#e3b341',
+    brightBlue: '#79c0ff', brightMagenta: '#d2a8ff',
+    brightCyan: '#56d4dd', brightWhite: '#f0f6fc'
+  },
+  fontFamily: "'Cascadia Code', 'Fira Code', 'Courier New', monospace",
+  fontSize: 13, lineHeight: 1.3, cursorBlink: true,
+  scrollback: 5000, convertEol: true
+});
+
+const fitAddon = new FitAddon.FitAddon();
+term.loadAddon(fitAddon);
+term.open(document.getElementById('terminal'));
+fitAddon.fit();
+
+// Input → Android TerminalSession
+let inputBuffer = '';
+term.onKey(({ key, domEvent }) => {
+  const code = domEvent.keyCode;
+  if (code === 13) { // Enter
+    Android.writeInput(inputBuffer + '\n');
+    inputBuffer = '';
+  } else if (code === 8) { // Backspace
+    if (inputBuffer.length > 0) {
+      inputBuffer = inputBuffer.slice(0, -1);
+      term.write('\b \b');
+    }
+  } else if (domEvent.ctrlKey && key === 'c') {
+    Android.writeInput('\x03');
+    inputBuffer = '';
+    term.write('^C\r\n');
+  } else if (domEvent.ctrlKey && key === 'l') {
+    term.clear();
+  } else {
+    inputBuffer += key;
+    term.write(key);
+  }
+});
+
+// Output from Android → xterm display
+function writeOutput(text) {
+  term.write(text);
+}
+
+function clearTerm() { term.clear(); inputBuffer = ''; }
+
+function sendCtrlC() {
+  Android.writeInput('\x03');
+  inputBuffer = '';
+  term.write('^C\r\n');
+}
+
+let suggestVisible = false;
+function toggleSuggest() {
+  suggestVisible = !suggestVisible;
+  document.getElementById('suggest-bar').style.display = suggestVisible ? 'flex' : 'none';
+  if (suggestVisible) document.getElementById('suggest-input').focus();
+  fitAddon.fit();
+}
+
+function suggestKey(e) {
+  if (e.key === 'Enter') doSuggest();
+  if (e.key === 'Escape') toggleSuggest();
+}
+
+function doSuggest() {
+  const q = document.getElementById('suggest-input').value.trim();
+  if (!q) return;
+  Android.copilotSuggest(q);
+  document.getElementById('suggest-input').value = '';
+  toggleSuggest();
+}
+
+function doExplain() {
+  const q = document.getElementById('suggest-input').value.trim();
+  if (!q) return;
+  Android.copilotExplain(q);
+  document.getElementById('suggest-input').value = '';
+  toggleSuggest();
+}
+
+// Tell Android the terminal size when it changes
+function notifySize() {
+  fitAddon.fit();
+  Android.onResize(term.cols, term.rows);
+}
+window.addEventListener('resize', notifySize);
+
+// Initial size sync
+setTimeout(notifySize, 300);
+</script>
+</body>
+</html>

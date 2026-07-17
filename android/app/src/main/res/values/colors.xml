@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark background palette -->
+    <color name="bg">#0D1117</color>
+    <color name="surface">#161B22</color>
+    <color name="surface_2">#21262D</color>
+    <color name="terminal_bg">#010409</color>
+
+    <!-- Text -->
+    <color name="text">#C9D1D9</color>
+    <color name="text_dim">#8B949E</color>
+
+    <!-- Accent / brand -->
+    <color name="accent">#58A6FF</color>
+    <color name="green">#3FB950</color>
+    <color name="danger">#DA3633</color>
+    <color name="copilot">#7C3AED</color>
+    <color name="htk_orange">#F78166</color>
+
+    <!-- Borders -->
+    <color name="border">#30363D</color>
+</resources>

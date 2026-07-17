@@ -49,7 +49,9 @@ def identify_fields(inputs):
 def prepare_request(url, form):
     parsed = urlparse(url)
     action_path = form['action']
+    if action_path.startswith(('http://', 'https://')):
+        return action_path
     if not action_path.startswith('/'):
         action_path = '/' + action_path
-    full_url = parsed.scheme + "://" + parsed.netloc + form['action']
+    full_url = parsed.scheme + "://" + parsed.netloc + action_path
     return full_url
